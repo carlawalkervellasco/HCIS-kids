@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>English Adventure!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+  :root {
+    --green: #4C9A43;
+    --green-light: #6BBE62;
+    --green-dark: #3A7A33;
+    --blue: #4A57B8;
+    --blue-light: #6470D4;
+    --blue-dark: #353FA0;
+    --sky: #4A90E2;
+    --sky-light: #6AABF0;
+    --white: #FFFFFF;
+    --cream: #FFF9F0;
+    --yellow: #FFD336;
+    --orange: #FF8C42;
+    --pink: #FF6B9D;
+    --purple: #9B59B6;
+    --red: #E74C3C;
+    --correct: #4C9A43;
+    --wrong: #E74C3C;
+    --gold: #FFD700;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #4A57B8 0%, #4C9A43 50%, #4A90E2 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px;
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .screen.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+    position: relative;
+  }
+
+  /* ===== HOME SCREEN ===== */
+  #home-screen {
+    justify-content: center;
+    background: linear-gradient(160deg, #4A57B8 0%, #2D3A9E 100%);
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .game-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 48px;
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--orange), 6px 6px 0 rgba(0,0,0,0.2);
+    line-height: 1;
+    animation: logoBounce 2s ease-in-out infinite;
+  }
+
+  @keyframes logoBounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .game-subtitle {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    color: var(--sky-light);
+    margin-top: 8px;
+  }
+
+  .mascot {
+    font-size: 80px;
+    animation: mascotWiggle 3s ease-in-out infinite;
+    display: block;
+    margin: 20px auto;
+  }
+  @keyframes mascotWiggle {
+    0%,100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  .home-card {
+    background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 20px;
+    width: 100%;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+  }
+
+  .home-topic {
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .topic-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .chip {
+    background: rgba(255,255,255,0.2);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 6px 14px;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    color: #3A1A00;
+    border: none;
+    border-radius: 50px;
+    padding: 18px 48px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.25), 0 8px 20px rgba(255,180,0,0.4);
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .btn-start:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+  }
+
+  /* ===== HUD ===== */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 16px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(8px);
+  }
+
+  .hud-stars {
+    display: flex;
+    gap: 4px;
+  }
+  .star-icon {
+    font-size: 22px;
+    filter: grayscale(1) brightness(2);
+    transition: all 0.3s;
+  }
+  .star-icon.lit {
+    filter: none;
+    animation: starPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes starPop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+
+  .hud-score {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    color: var(--yellow);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+  }
+
+  .hud-streak {
+    background: linear-gradient(135deg, var(--orange), var(--pink));
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-weight: 800;
+    font-size: 14px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    height: 12px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--yellow), var(--orange));
+    border-radius: 20px;
+    transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; right: 0;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+  @keyframes shimmer { to { left: 200%; } }
+
+  /* ===== QUESTION CARD ===== */
+  .q-stage-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .q-card {
+    background: white;
+    border-radius: 24px;
+    padding: 22px 20px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--green), var(--sky), var(--blue));
+  }
+
+  .q-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .q-text {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1A1A2E;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .q-sub {
+    font-size: 14px;
+    color: #666;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  /* ===== ANSWER OPTIONS ===== */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .option-btn {
+    background: white;
+    border: 3px solid #E8ECFF;
+    border-radius: 16px;
+    padding: 14px 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    box-shadow: 0 4px 0 #BFC8F0;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #BFC8F0;
+  }
+  .option-btn.correct {
+    background: var(--correct);
+    border-color: var(--green-dark);
+    color: white;
+    box-shadow: 0 4px 0 var(--green-dark);
+    animation: correctPulse 0.5s;
+  }
+  .option-btn.wrong {
+    background: var(--wrong);
+    border-color: #C0392B;
+    color: white;
+    box-shadow: 0 4px 0 #C0392B;
+    animation: wrongShake 0.4s;
+  }
+  .option-btn.dimmed {
+    opacity: 0.4;
+  }
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .option-letter {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    color: white;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .option-btn.correct .option-letter { background: rgba(255,255,255,0.3); }
+  .option-btn.wrong .option-letter { background: rgba(255,255,255,0.3); }
+
+  /* ===== FILL IN BLANK ===== */
+  .fill-input {
+    width: 100%;
+    border: 3px solid var(--blue-light);
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #333;
+    text-align: center;
+    outline: none;
+    background: #F0F4FF;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+  .fill-input:focus {
+    border-color: var(--blue);
+    background: #E8ECFF;
+    box-shadow: 0 0 0 4px rgba(74,87,184,0.15);
+  }
+  .fill-input.correct { border-color: var(--correct); background: #E8F8E8; color: var(--green-dark); }
+  .fill-input.wrong { border-color: var(--wrong); background: #FEE8E8; color: var(--red); animation: wrongShake 0.4s; }
+
+  .word-hint-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .hint-chip {
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 3px 0 var(--blue-dark);
+  }
+  .hint-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--blue-dark); }
+  .hint-chip.used { opacity: 0.4; pointer-events: none; }
+
+  /* ===== SENTENCE ORDER ===== */
+  .word-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 50px;
+    padding: 10px;
+    background: #F0F4FF;
+    border-radius: 16px;
+    border: 2.5px dashed var(--blue-light);
+    margin-bottom: 10px;
+    align-content: flex-start;
+  }
+  .word-tile {
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    color: white;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 3px 0 var(--blue-dark);
+    touch-action: none;
+  }
+  .word-tile:active { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 0 var(--blue-dark); }
+  .word-tile.in-answer {
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    box-shadow: 0 3px 0 var(--green-dark);
+  }
+  .answer-zone {
+    min-height: 55px;
+    padding: 10px;
+    background: white;
+    border-radius: 16px;
+    border: 2.5px solid var(--green-light);
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+  }
+  .answer-zone.correct-zone { border-color: var(--correct); background: #E8F8E8; }
+  .answer-zone.wrong-zone { border-color: var(--wrong); background: #FEE8E8; animation: wrongShake 0.4s; }
+
+  /* ===== MATCHING ===== */
+  .match-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .match-item {
+    background: #F0F4FF;
+    border: 3px solid var(--blue-light);
+    border-radius: 14px;
+    padding: 12px 8px;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #333;
+  }
+  .match-item.selected {
+    background: var(--blue);
+    border-color: var(--blue-dark);
+    color: white;
+    transform: scale(1.05);
+  }
+  .match-item.matched-correct {
+    background: var(--correct);
+    border-color: var(--green-dark);
+    color: white;
+    pointer-events: none;
+  }
+  .match-item.matched-wrong {
+    background: var(--wrong);
+    border-color: #C0392B;
+    color: white;
+    animation: wrongShake 0.4s;
+  }
+
+  /* ===== MEMORY GAME ===== */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .mem-card {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .mem-card.flipped { transform: rotateY(180deg); }
+  .mem-card.matched { opacity: 1; pointer-events: none; }
+  .mem-card.matched .mem-card-front { border-color: var(--green); background: #E8F8E8; box-shadow: 0 0 0 3px var(--green); }
+  .mem-card.matched { transform: rotateY(180deg); }
+  .mem-card-back, .mem-card-front {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 900;
+    backface-visibility: hidden;
+  }
+  .mem-card-back {
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    color: white;
+    font-size: 24px;
+  }
+  .mem-card-front {
+    background: white;
+    border: 3px solid var(--green);
+    color: #333;
+    transform: rotateY(180deg);
+    font-size: 13px;
+    padding: 4px;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* ===== DRAG AND DROP ===== */
+  .drag-sentence {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1A1A2E;
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+  .drop-blank {
+    display: inline-block;
+    min-width: 80px;
+    height: 34px;
+    line-height: 34px;
+    border-bottom: 3px solid var(--blue);
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 16px;
+    padding: 0 8px;
+    color: var(--blue);
+    background: #E8ECFF;
+    margin: 0 4px;
+    transition: all 0.2s;
+    vertical-align: middle;
+  }
+  .drop-blank.drag-over {
+    background: var(--sky-light);
+    border-color: var(--sky);
+    transform: scale(1.05);
+  }
+  .drop-blank.filled {
+    background: var(--green);
+    color: white;
+    border-color: var(--green-dark);
+  }
+  .drag-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .drag-word {
+    background: linear-gradient(135deg, var(--purple), #7B68EE);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: grab;
+    box-shadow: 0 4px 0 #6A4C9C;
+    transition: all 0.2s;
+    touch-action: none;
+  }
+  .drag-word:active { cursor: grabbing; transform: scale(1.1) rotate(3deg); box-shadow: 0 8px 16px rgba(155,89,182,0.4); }
+  .drag-word.used { opacity: 0.3; pointer-events: none; }
+
+  /* ===== FEEDBACK OVERLAY ===== */
+  .feedback-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1000;
+  }
+  .feedback-bubble {
+    background: white;
+    border-radius: 24px;
+    padding: 28px 32px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 320px;
+    width: 90%;
+  }
+  .feedback-bubble.show {
+    transform: scale(1);
+    pointer-events: all;
+  }
+  .feedback-emoji {
+    font-size: 60px;
+    display: block;
+    margin-bottom: 10px;
+    animation: emojiPop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes emojiPop {
+    0% { transform: scale(0) rotate(-20deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .feedback-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+  .feedback-msg {
+    font-size: 16px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .feedback-points {
+    font-family: 'Fredoka One', cursive;
+    font-size: 24px;
+    color: var(--orange);
+  }
+  .btn-next {
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 14px;
+    box-shadow: 0 5px 0 var(--green-dark);
+    transition: all 0.15s;
+  }
+  .btn-next:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-dark); }
+
+  /* ===== ACTION BUTTON ===== */
+  .btn-check {
+    background: linear-gradient(135deg, var(--sky), var(--blue));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 15px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 5px 0 var(--blue-dark);
+    transition: all 0.15s;
+    margin-top: 8px;
+  }
+  .btn-check:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--blue-dark); }
+  .btn-check:disabled { opacity: 0.5; pointer-events: none; }
+
+  /* ===== LEVEL COMPLETE ===== */
+  #complete-screen {
+    justify-content: center;
+    background: linear-gradient(160deg, #2D3A9E 0%, #4C9A43 100%);
+  }
+  .complete-card {
+    background: white;
+    border-radius: 30px;
+    padding: 32px 24px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .complete-stars {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    font-size: 52px;
+    margin: 20px 0;
+  }
+  .complete-star {
+    display: inline-block;
+    filter: grayscale(1) brightness(1.5);
+    transition: all 0.3s;
+  }
+  .complete-star.lit { filter: none; animation: starSpin 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes starSpin {
+    0% { transform: rotate(-180deg) scale(0); }
+    100% { transform: rotate(0) scale(1); }
+  }
+  .complete-score-big {
+    font-family: 'Fredoka One', cursive;
+    font-size: 64px;
+    color: var(--orange);
+    line-height: 1;
+    text-shadow: 3px 3px 0 var(--yellow);
+  }
+  .complete-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: #666;
+    margin-top: 4px;
+  }
+  .complete-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .stat-box {
+    background: #F5F7FF;
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .stat-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: var(--blue);
+  }
+  .stat-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+  }
+
+  /* ===== CONFETTI ===== */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== FLOATING POINTS ===== */
+  .float-pts {
+    position: fixed;
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: var(--yellow);
+    text-shadow: 2px 2px 0 var(--orange);
+    pointer-events: none;
+    z-index: 999;
+    animation: floatUp 1.2s forwards;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.5); opacity: 1; }
+    100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+  }
+
+  /* ===== GAME SCREEN BACKGROUND ===== */
+  #game-screen {
+    background: linear-gradient(160deg, #2D3A9E 0%, #1A5E14 100%);
+    padding-top: 16px;
+  }
+
+  /* ===== LISTENING ===== */
+  .listen-btn {
+    background: linear-gradient(135deg, var(--orange), var(--pink));
+    border: none;
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    font-size: 36px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2), 0 0 0 0 rgba(255,140,66,0.4);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    animation: listenPulse 2s ease-in-out infinite;
+  }
+  @keyframes listenPulse {
+    0%,100% { box-shadow: 0 5px 0 rgba(0,0,0,0.2), 0 0 0 0 rgba(255,140,66,0.4); }
+    50% { box-shadow: 0 5px 0 rgba(0,0,0,0.2), 0 0 0 16px rgba(255,140,66,0); }
+  }
+  .listen-btn:active { transform: scale(0.9); }
+
+  /* ===== VISUAL MATCH ===== */
+  .img-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .img-option {
+    border-radius: 16px;
+    border: 3px solid #E8ECFF;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #F5F7FF;
+    aspect-ratio: 1.4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    box-shadow: 0 4px 0 #BFC8F0;
+    text-align: center;
+  }
+  .img-option:active { transform: translateY(3px); box-shadow: 0 1px 0 #BFC8F0; }
+  .img-option.correct { border-color: var(--correct); background: #E8F8E8; box-shadow: 0 4px 0 var(--green-dark); }
+  .img-option.wrong { border-color: var(--wrong); background: #FEE8E8; animation: wrongShake 0.4s; }
+  .img-option.dimmed { opacity: 0.4; }
+  .img-option-emoji { font-size: 40px; margin-bottom: 6px; }
+  .img-option-label { font-size: 13px; font-weight: 800; color: #444; }
+
+  /* ===== SCROLL FIX ===== */
+  #game-screen { overflow-y: auto; padding-bottom: 30px; }
+
+  /* ===== STAGE INDICATOR ===== */
+  .stage-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .stage-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: all 0.3s;
+  }
+  .stage-dot.done { background: var(--yellow); }
+  .stage-dot.current { background: white; transform: scale(1.3); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="home-screen">
+    <div class="logo-area">
+      <div class="game-logo">English<br>Adventure!</div>
+      <div class="game-subtitle">Past Continuous Quest 🎮</div>
+    </div>
+    <span class="mascot">🦸</span>
+    <div class="home-card">
+      <div class="home-topic">🎯 Today's Mission:</div>
+      <div class="topic-chips">
+        <span class="chip">🏃 Was running</span>
+        <span class="chip">🧗 Were climbing</span>
+        <span class="chip">🚴 Was riding</span>
+        <span class="chip">⚽ Was playing</span>
+        <span class="chip">🎵 Was singing</span>
+      </div>
+    </div>
+    <div class="home-card" style="margin-bottom:20px;">
+      <div class="home-topic">⚡ 12 Fun Challenges • 3 Lives • Earn Stars!</div>
+      <div class="topic-chips" style="margin-top:8px;">
+        <span class="chip">🎯 Multiple Choice</span>
+        <span class="chip">✍️ Fill In</span>
+        <span class="chip">🧩 Order Words</span>
+        <span class="chip">🔗 Match</span>
+        <span class="chip">🎴 Memory</span>
+        <span class="chip">🖼️ Image Quiz</span>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startGame()">▶  PLAY NOW!</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div class="screen" id="game-screen">
+    <div class="hud">
+      <div class="hud-stars" id="hud-stars">
+        <span class="star-icon">⭐</span>
+        <span class="star-icon">⭐</span>
+        <span class="star-icon">⭐</span>
+      </div>
+      <div class="hud-score" id="hud-score">0 pts</div>
+      <div class="hud-streak" id="hud-streak">🔥 0</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="stage-dots" id="stage-dots"></div>
+    <div class="q-stage-label" id="q-stage-label">CHALLENGE 1</div>
+    <div id="question-area"></div>
+    <div id="action-area"></div>
+  </div>
+
+  <!-- COMPLETE SCREEN -->
+  <div class="screen" id="complete-screen">
+    <div style="font-family:'Fredoka One',cursive;font-size:36px;color:var(--yellow);text-shadow:2px 2px 0 var(--orange);margin-bottom:20px;text-align:center;">
+      🎉 Level Complete! 🎉
+    </div>
+    <div class="complete-card">
+      <div class="complete-stars" id="complete-stars">
+        <span class="complete-star">⭐</span>
+        <span class="complete-star">⭐</span>
+        <span class="complete-star">⭐</span>
+      </div>
+      <div class="complete-score-big" id="final-score">0</div>
+      <div class="complete-label">TOTAL POINTS</div>
+      <div class="complete-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="stat-correct">0</div>
+          <div class="stat-lbl">Correct ✅</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-streak">0</div>
+          <div class="stat-lbl">Best Streak 🔥</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-wrong">0</div>
+          <div class="stat-lbl">Mistakes ❌</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-stars">0</div>
+          <div class="stat-lbl">Stars ⭐</div>
+        </div>
+      </div>
+      <button class="btn-start" style="font-size:22px;" onclick="restartGame()">🔄 Play Again!</button>
+    </div>
+  </div>
+
+  <!-- FEEDBACK OVERLAY -->
+  <div class="feedback-overlay" id="feedback-overlay">
+    <div class="feedback-bubble" id="feedback-bubble">
+      <span class="feedback-emoji" id="fb-emoji">🎉</span>
+      <div class="feedback-title" id="fb-title">Correct!</div>
+      <div class="feedback-msg" id="fb-msg">Great job!</div>
+      <div class="feedback-points" id="fb-pts">+100 pts</div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// GAME DATA
+// ============================================================
+const QUESTIONS = [
+  {
+    type: 'multiple_choice',
+    badge: '🎯 Choose It!',
+    badgeColor: '#4A57B8',
+    question: 'Look at the picture: a person running with friends. Which sentence matches? 🏃',
+    options: [
+      { text: 'I was running around with my friends.', correct: true },
+      { text: 'I was climbing a tree.', correct: false },
+      { text: 'I was riding my bike.', correct: false },
+      { text: 'I was playing near the pool.', correct: false }
+    ],
+    correct_feedback: 'Super! "Was running" = past continuous! 🏃',
+    wrong_feedback: 'Not quite! Running = was running in the past! 🏃'
+  },
+  {
+    type: 'fill_blank',
+    badge: '✍️ Fill In!',
+    badgeColor: '#4C9A43',
+    question: 'Yesterday at 5 o\'clock, I ___ soccer. ⚽',
+    hint: 'Use: was playing',
+    answer: 'was playing',
+    acceptable: ['was playing'],
+    wordbank: ['was playing', 'was climbing', 'was running', 'were riding'],
+    correct_feedback: 'Brilliant! "Was playing" is past continuous! ⚽',
+    wrong_feedback: '"Was playing" — I was playing soccer! ⚽'
+  },
+  {
+    type: 'sentence_order',
+    badge: '🧩 Order It!',
+    badgeColor: '#FF8C42',
+    question: 'Put the words in the right order! 🌳',
+    words: ['climbing', 'was', 'I', 'tree.', 'a'],
+    correct: 'I was climbing a tree.',
+    correct_feedback: 'Amazing! "I was climbing a tree." ✅',
+    wrong_feedback: 'The order is: I was climbing a tree. 🌳'
+  },
+  {
+    type: 'matching',
+    badge: '🔗 Match It!',
+    badgeColor: '#9B59B6',
+    question: 'Match the verb to its past continuous form! 💡',
+    pairs: [
+      { left: 'run', right: 'was running' },
+      { left: 'climb', right: 'was climbing' },
+      { left: 'play', right: 'was playing' },
+      { left: 'ride', right: 'was riding' }
+    ],
+    correct_feedback: 'Excellent! You matched them all! 🔗',
+    wrong_feedback: 'Keep trying! Check was/were + verb+ing! 💡'
+  },
+  {
+    type: 'image_choice',
+    badge: '🖼️ Spot It!',
+    badgeColor: '#E74C3C',
+    question: 'Which picture shows: "My dad and I were riding our bikes"? 🚴',
+    images: [
+      { emoji: '🚴', label: 'Riding bikes', correct: true },
+      { emoji: '🏊', label: 'Swimming in pool', correct: false },
+      { emoji: '🌳', label: 'Climbing a tree', correct: false },
+      { emoji: '⚽', label: 'Playing soccer', correct: false }
+    ],
+    correct_feedback: 'Perfect! That\'s the bike riding picture! 🚴',
+    wrong_feedback: '"Were riding bikes" = the cycling image! 🚴'
+  },
+  {
+    type: 'drag_fill',
+    badge: '🎯 Drag & Drop!',
+    badgeColor: '#4A90E2',
+    question: 'Complete the sentence by dragging the right word! 🎵',
+    sentence_parts: ['Gina ', ' singing. She was great!'],
+    blank_index: 1,
+    blank_label: '___',
+    answer: 'was',
+    options: ['was', 'were', 'is', 'be'],
+    correct_feedback: 'YES! "Gina was singing" — she\'s one person! 🎵',
+    wrong_feedback: 'One person (Gina) = WAS, not were! 🎵'
+  },
+  {
+    type: 'multiple_choice',
+    badge: '🎯 Grammar Star!',
+    badgeColor: '#4A57B8',
+    question: 'Complete: "We ___ a happy song." 🎶',
+    options: [
+      { text: 'were singing', correct: true },
+      { text: 'was singing', correct: false },
+      { text: 'are singing', correct: false },
+      { text: 'sing', correct: false }
+    ],
+    correct_feedback: '"We" = WERE (plural)! Great grammar! 🎶',
+    wrong_feedback: '"We" is plural → WERE singing! 🎶'
+  },
+  {
+    type: 'memory',
+    badge: '🎴 Memory!',
+    badgeColor: '#FF6B9D',
+    question: 'Match the pairs! Tap two cards! 💪',
+    pairs: [
+      { a: 'run', b: 'running', emoji: '🏃' },
+      { a: 'climb', b: 'climbing', emoji: '🧗' },
+      { a: 'ride', b: 'riding', emoji: '🚴' },
+      { a: 'sing', b: 'singing', emoji: '🎵' }
+    ],
+    correct_feedback: 'Memory champion! All pairs found! 🏆',
+    wrong_feedback: ''
+  },
+  {
+    type: 'fill_blank',
+    badge: '✍️ Write It!',
+    badgeColor: '#4C9A43',
+    question: 'My friend and I ___ our bikes yesterday. 🚴',
+    hint: 'Use: were riding',
+    answer: 'were riding',
+    acceptable: ['were riding'],
+    typeOnly: true,
+    verbHint: 'ride',
+    correct_feedback: 'Perfect! "My friend and I" = WERE riding! 🚴',
+    wrong_feedback: '"My friend and I" = two people → WERE riding! 🚴'
+  },
+  {
+    type: 'sentence_order',
+    badge: '🧩 Build It!',
+    badgeColor: '#FF8C42',
+    question: 'Build the sentence! 🎵',
+    words: ['We', 'happy', 'singing', 'were', 'song.', 'a'],
+    correct: 'We were singing a happy song.',
+    correct_feedback: 'Wonderful! "We were singing a happy song." 🎵',
+    wrong_feedback: 'Correct order: We were singing a happy song. 🎵'
+  },
+  {
+    type: 'image_choice',
+    badge: '🖼️ Read It!',
+    badgeColor: '#E74C3C',
+    question: 'Pick the picture that shows: "She was climbing next to me." 🌳',
+    images: [
+      { emoji: '🌳🧗', label: 'Climbing a tree', correct: true },
+      { emoji: '🏥', label: 'At the hospital', correct: false },
+      { emoji: '🎵', label: 'Singing a song', correct: false },
+      { emoji: '🚴', label: 'Riding a bike', correct: false }
+    ],
+    correct_feedback: 'Spot on! Climbing next to someone = tree climbing! 🌳',
+    wrong_feedback: 'Climbing next to me = they were in the tree! 🌳'
+  },
+  {
+    type: 'multiple_choice',
+    badge: '🏆 Final Boss!',
+    badgeColor: '#FFD336',
+    question: 'Sandra and I were ___ a tree when something went wrong! 🌳',
+    options: [
+      { text: 'climbing', correct: true },
+      { text: 'climb', correct: false },
+      { text: 'climbed', correct: false },
+      { text: 'climbmed', correct: false }
+    ],
+    correct_feedback: 'INCREDIBLE! Past continuous = was/were + verb+ING! 🏆',
+    wrong_feedback: 'Was/were + verb+ING → climbing! 🌳'
+  }
+];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let state = {
+  screen: 'home',
+  currentQ: 0,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  stars: 3,
+  lives: 3,
+  correct: 0,
+  wrong: 0,
+  answered: false,
+  matchSelected: null,
+  matchedPairs: 0,
+  matchData: null,
+  memCards: [],
+  memFlipped: [],
+  memMatched: 0,
+  memLocked: false,
+  orderAnswer: [],
+  orderWords: [],
+  dragAnswer: null,
+  totalQ: QUESTIONS.length
+};
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// START GAME
+// ============================================================
+function startGame() {
+  state = {
+    screen: 'game', currentQ: 0, score: 0, streak: 0, bestStreak: 0,
+    stars: 3, lives: 3, correct: 0, wrong: 0, answered: false,
+    matchSelected: null, matchedPairs: 0, matchData: null,
+    memCards: [], memFlipped: [], memMatched: 0, memLocked: false,
+    orderAnswer: [], orderWords: [], dragAnswer: null,
+    totalQ: QUESTIONS.length
+  };
+  buildStageDots();
+  showScreen('game-screen');
+  renderQuestion();
+}
+
+function restartGame() {
+  showScreen('home-screen');
+}
+
+function buildStageDots() {
+  const el = document.getElementById('stage-dots');
+  el.innerHTML = '';
+  for (let i = 0; i < state.totalQ; i++) {
+    const d = document.createElement('div');
+    d.className = 'stage-dot' + (i === 0 ? ' current' : '');
+    d.id = `dot-${i}`;
+    el.appendChild(d);
+  }
+}
+
+function updateDots() {
+  for (let i = 0; i < state.totalQ; i++) {
+    const d = document.getElementById(`dot-${i}`);
+    if (!d) continue;
+    d.className = 'stage-dot';
+    if (i < state.currentQ) d.classList.add('done');
+    else if (i === state.currentQ) d.classList.add('current');
+  }
+}
+
+// ============================================================
+// RENDER QUESTION
+// ============================================================
+function renderQuestion() {
+  if (state.currentQ >= state.totalQ) { endGame(); return; }
+  const q = QUESTIONS[state.currentQ];
+  state.answered = false;
+
+  updateHUD();
+  updateDots();
+
+  const pct = (state.currentQ / state.totalQ) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-stage-label').textContent = `CHALLENGE ${state.currentQ + 1} of ${state.totalQ}`;
+
+  let qHTML = buildQuestionCard(q);
+  document.getElementById('question-area').innerHTML = qHTML;
+  document.getElementById('action-area').innerHTML = '';
+
+  // Post-render hooks
+  if (q.type === 'matching') setupMatching(q);
+  else if (q.type === 'memory') setupMemory(q);
+  else if (q.type === 'sentence_order') setupOrder(q);
+  else if (q.type === 'drag_fill') setupDrag(q);
+  else if (q.type === 'fill_blank') setupFillBlank(q);
+  else if (q.type === 'multiple_choice' || q.type === 'image_choice') setupMC();
+
+  // Scroll to top
+  document.getElementById('game-screen').scrollTop = 0;
+}
+
+function buildQuestionCard(q) {
+  let inner = '';
+  const badgeStyle = `background:${q.badgeColor}22; color:${q.badgeColor}; border:1.5px solid ${q.badgeColor}44;`;
+
+  switch(q.type) {
+    case 'multiple_choice':
+      inner = `
+        <span class="q-type-badge" style="${badgeStyle}">${q.badge}</span>
+        <div class="q-text">${q.question}</div>
+        <div class="options-grid" id="options-grid">
+          ${q.options.map((o,i) => `
+            <button class="option-btn" onclick="checkMC(${i})" data-idx="${i}">
+              <div class="option-letter">${'ABCD'[i]}</div><br>${o.text}
+            </button>`).join('')}
+        </div>`;
+      break;
+    case 'image_choice':
+      inner = `
+        <span class="q-type-badge" style="${badgeStyle}">${q.badge}</span>
+        <div class="q-text">${q.question}</div>
+        <div class="img-grid" id="img-grid">
+          ${q.images.map((img,i) => `
+            <div class="img-option" onclick="checkImage(${i})" data-idx="${i}">
+              <div class="img-option-emoji">${img.emoji}</div>
+            </div>`).join('')}
+        </div>`;
+      break;
+    case 'fill_blank':
+      if (q.typeOnly) {
+        inner = `
+          <span class="q-type-badge" style="${badgeStyle}">${q.badge}</span>
+          <div class="q-text">${q.question}</div>
+          <div class="q-sub">Use this verb: <strong style="color:var(--blue);font-size:18px;">${q.verbHint}</strong> — write the full past continuous! ✍️</div>
+          <input type="text" class="fill-input" id="fill-input" placeholder="e.g. was/were + verb+ing" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+      } else {
+        inner = `
+          <span class="q-type-badge" style="${badgeStyle}">${q.badge}</span>
+          <div class="q-text">${q.question}</div>
+          <div class="q-sub">Choose a word from the bank:</div>
+          <div class="word-hint-chips" id="wordbank">
+            ${q.wordbank.map((w,i) => `<span class="hint-chip" onclick="selectHintChip(this,'${w}')">${w}</span>`).join('')}
+          </div>
+          <input type="text" class="fill-input" id="fill-input" placeholder="Type or tap a word..." autocomplete="off" autocorrect="off" spellcheck="false">`;
+      }
+      break;
+    case 'sentence_order':
+      const shuffled = shuffle([...q.words]);
+      state.orderWords = shuffled;
+      state.orderAnswer = [];
+      inner = `
+        <span class="q-type-badge" style="${badgeStyle}">${q.badge}</span>
+        <div class="q-text">${q.question}</div>
+        <div class="q-sub">Tap words to build the sentence:</div>
+        <div class="answer-zone" id="answer-zone"></div>
+        <div class="word-tiles" id="word-pool">
+          ${shuffled.map((w,i) => `<div class="word-tile" id="wt-${i}" onclick="tapWord(${i})">${w}</div>`).join('')}
+        </div>`;
+      break;
+    case 'matching':
+      const pairs = q.pairs;
+      const lefts = shuffle(pairs.map(p => p.left));
+      const rights = shuffle(pairs.map(p => p.right));
+      state.matchData = { pairs, lefts, rights, leftSel: -1, rightSel: -1, matched: [] };
+      inner = `
+        <span class="q-type-badge" style="${badgeStyle}">${q.badge}</span>
+        <div class="q-text">${q.question}</div>
+        <div class="match-cols">
+          <div id="match-left">
+            ${lefts.map((w,i) => `<div class="match-item" id="ml-${i}" onclick="matchLeft(${i})">${w}</div>`).join('')}
+          </div>
+          <div id="match-right">
+            ${rights.map((w,i) => `<div class="match-item" id="mr-${i}" onclick="matchRight(${i})">${w}</div>`).join('')}
+          </div>
+        </div>`;
+      break;
+    case 'memory':
+      inner = `
+        <span class="q-type-badge" style="${badgeStyle}">${q.badge}</span>
+        <div class="q-text">${q.question}</div>
+        <div class="memory-grid" id="memory-grid"></div>`;
+      break;
+    case 'drag_fill':
+      const parts = q.sentence_parts;
+      inner = `
+        <span class="q-type-badge" style="${badgeStyle}">${q.badge}</span>
+        <div class="q-text">${q.question}</div>
+        <div class="drag-sentence">
+          ${parts[0]}<span class="drop-blank" id="drop-zone">${q.blank_label}</span>${parts[1]}
+        </div>
+        <div class="drag-options" id="drag-pool">
+          ${q.options.map((w,i) => `<div class="drag-word" id="dw-${i}" draggable="true"
+            ondragstart="dragStart(event,'${w}',${i})"
+            ontouchstart="touchStart(event,'${w}',${i})"
+            onclick="tapDrag('${w}',${i})">${w}</div>`).join('')}
+        </div>`;
+      break;
+  }
+
+  return `<div class="q-card">${inner}</div>`;
+}
+
+// ============================================================
+// MULTIPLE CHOICE
+// ============================================================
+function setupMC() { /* options already rendered inline */ }
+
+function checkMC(idx) {
+  if (state.answered) return;
+  const q = QUESTIONS[state.currentQ];
+  const optArr = q.type === 'image_choice' ? q.images : q.options;
+  state.answered = true;
+  const isCorrect = optArr[idx].correct;
+  const container = q.type === 'image_choice' ? document.getElementById('img-grid') : document.getElementById('options-grid');
+  if (!container) return;
+  const btns = container.children;
+  for (let i = 0; i < btns.length; i++) {
+    btns[i].disabled = true;
+    if (optArr[i].correct) btns[i].classList.add('correct');
+    else if (i === idx && !isCorrect) btns[i].classList.add('wrong');
+    else btns[i].classList.add('dimmed');
+  }
+  setTimeout(() => showFeedback(isCorrect, q), 600);
+}
+
+function checkImage(idx) { checkMC(idx); }
+
+// ============================================================
+// FILL BLANK
+// ============================================================
+function setupFillBlank(q) {
+  const btn = document.createElement('button');
+  btn.className = 'btn-check';
+  btn.textContent = '✔  Check Answer';
+  btn.onclick = checkFillBlank;
+  document.getElementById('action-area').appendChild(btn);
+}
+
+function selectHintChip(el, word) {
+  if (el.classList.contains('used')) return;
+  document.querySelectorAll('.hint-chip').forEach(c => c.classList.remove('used'));
+  el.classList.add('used');
+  document.getElementById('fill-input').value = word;
+}
+
+function checkFillBlank() {
+  if (state.answered) return;
+  const q = QUESTIONS[state.currentQ];
+  const val = document.getElementById('fill-input').value.trim().toLowerCase();
+  let correct;
+  if (q.typeOnly) {
+    correct = q.acceptable.some(a => a.toLowerCase() === val);
+  } else {
+    correct = q.acceptable.some(a => a.toLowerCase() === val || val.includes(a.toLowerCase().split(' ')[0]));
+  }
+  state.answered = true;
+  const inp = document.getElementById('fill-input');
+  inp.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) inp.value = q.answer;
+  setTimeout(() => showFeedback(correct, q), 500);
+}
+
+// ============================================================
+// SENTENCE ORDER
+// ============================================================
+function setupOrder(q) {
+  const btn = document.createElement('button');
+  btn.className = 'btn-check';
+  btn.textContent = '✔  Check Order';
+  btn.onclick = checkOrder;
+  btn.disabled = true;
+  btn.id = 'check-order-btn';
+  document.getElementById('action-area').appendChild(btn);
+}
+
+function tapWord(idx) {
+  if (state.answered) return;
+  const tile = document.getElementById(`wt-${idx}`);
+  if (!tile) return;
+  if (tile.classList.contains('in-answer')) {
+    // Remove from answer
+    tile.classList.remove('in-answer');
+    tile.style.order = '';
+    state.orderAnswer = state.orderAnswer.filter(i => i !== idx);
+    document.getElementById('answer-zone').removeChild(document.getElementById(`aw-${idx}`));
+  } else {
+    tile.classList.add('in-answer');
+    state.orderAnswer.push(idx);
+    const clone = document.createElement('div');
+    clone.className = 'word-tile in-answer';
+    clone.id = `aw-${idx}`;
+    clone.textContent = state.orderWords[idx];
+    clone.onclick = () => {
+      tile.classList.remove('in-answer');
+      state.orderAnswer = state.orderAnswer.filter(i => i !== idx);
+      clone.remove();
+      updateOrderBtn();
+    };
+    document.getElementById('answer-zone').appendChild(clone);
+  }
+  updateOrderBtn();
+}
+
+function updateOrderBtn() {
+  const q = QUESTIONS[state.currentQ];
+  const btn = document.getElementById('check-order-btn');
+  if (btn) btn.disabled = state.orderAnswer.length !== q.words.length;
+}
+
+function checkOrder() {
+  if (state.answered) return;
+  const q = QUESTIONS[state.currentQ];
+  const sentence = state.orderAnswer.map(i => state.orderWords[i]).join(' ');
+  const correct = sentence.toLowerCase() === q.correct.toLowerCase();
+  state.answered = true;
+  const zone = document.getElementById('answer-zone');
+  zone.classList.add(correct ? 'correct-zone' : 'wrong-zone');
+  setTimeout(() => showFeedback(correct, q), 500);
+}
+
+// ============================================================
+// MATCHING
+// ============================================================
+function setupMatching(q) {
+  state.matchedPairs = 0;
+}
+
+function matchLeft(idx) {
+  if (state.answered) return;
+  const d = state.matchData;
+  if (d.matched.includes('L'+idx)) return;
+  d.leftSel = idx;
+  document.querySelectorAll('#match-left .match-item').forEach((el,i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+  if (d.rightSel !== -1) tryMatch();
+}
+
+function matchRight(idx) {
+  if (state.answered) return;
+  const d = state.matchData;
+  if (d.matched.includes('R'+idx)) return;
+  d.rightSel = idx;
+  document.querySelectorAll('#match-right .match-item').forEach((el,i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+  if (d.leftSel !== -1) tryMatch();
+}
+
+function tryMatch() {
+  const d = state.matchData;
+  const lWord = d.lefts[d.leftSel];
+  const rWord = d.rights[d.rightSel];
+  const pair = d.pairs.find(p => p.left === lWord && p.right === rWord);
+  const lEl = document.getElementById(`ml-${d.leftSel}`);
+  const rEl = document.getElementById(`mr-${d.rightSel}`);
+  if (pair) {
+    lEl.classList.remove('selected'); lEl.classList.add('matched-correct');
+    rEl.classList.remove('selected'); rEl.classList.add('matched-correct');
+    d.matched.push('L'+d.leftSel, 'R'+d.rightSel);
+    spawnFloatPoints('+50', '#4C9A43');
+    state.matchedPairs++;
+    if (state.matchedPairs === d.pairs.length) {
+      state.answered = true;
+      setTimeout(() => showFeedback(true, QUESTIONS[state.currentQ]), 600);
+    }
+  } else {
+    lEl.classList.add('matched-wrong'); rEl.classList.add('matched-wrong');
+    setTimeout(() => {
+      lEl.classList.remove('matched-wrong','selected');
+      rEl.classList.remove('matched-wrong','selected');
+    }, 600);
+  }
+  d.leftSel = -1; d.rightSel = -1;
+}
+
+// ============================================================
+// MEMORY
+// ============================================================
+function setupMemory(q) {
+  const pairs = q.pairs;
+  let cards = [];
+  pairs.forEach((p, pi) => {
+    cards.push({ id: pi*2, pairId: pi, text: p.a, emoji: p.emoji });
+    cards.push({ id: pi*2+1, pairId: pi, text: p.b, emoji: p.emoji });
+  });
+  cards = shuffle(cards);
+  state.memCards = cards;
+  state.memFlipped = [];
+  state.memMatched = 0;
+  state.memLocked = false;
+
+  const grid = document.getElementById('memory-grid');
+  grid.innerHTML = '';
+  cards.forEach((c,i) => {
+    const el = document.createElement('div');
+    el.className = 'mem-card';
+    el.id = `mc-${i}`;
+    el.innerHTML = `<div class="mem-card-back">?</div><div class="mem-card-front">${c.emoji}<br>${c.text}</div>`;
+    el.onclick = () => flipMemCard(i);
+    grid.appendChild(el);
+  });
+}
+
+function flipMemCard(idx) {
+  if (state.memLocked || state.answered) return;
+  if (state.memFlipped.includes(idx)) return;
+  const el = document.getElementById(`mc-${idx}`);
+  if (el.classList.contains('matched')) return;
+  el.classList.add('flipped');
+  playSound('flip');
+  state.memFlipped.push(idx);
+  if (state.memFlipped.length === 2) {
+    state.memLocked = true;
+    const [a, b] = state.memFlipped;
+    if (state.memCards[a].pairId === state.memCards[b].pairId) {
+      setTimeout(() => {
+        const elA = document.getElementById(`mc-${a}`);
+        const elB = document.getElementById(`mc-${b}`);
+        elA.classList.add('matched');
+        elB.classList.add('matched');
+        playSound('match');
+        state.memMatched++;
+        spawnFloatPoints('+75', '#4C9A43');
+        state.memFlipped = [];
+        state.memLocked = false;
+        if (state.memMatched === QUESTIONS[state.currentQ].pairs.length) {
+          state.answered = true;
+          setTimeout(() => showFeedback(true, QUESTIONS[state.currentQ]), 600);
+        }
+      }, 400);
+    } else {
+      setTimeout(() => {
+        document.getElementById(`mc-${a}`).classList.remove('flipped');
+        document.getElementById(`mc-${b}`).classList.remove('flipped');
+        playSound('wrong');
+        state.memFlipped = [];
+        state.memLocked = false;
+      }, 900);
+    }
+  }
+}
+
+// ============================================================
+// DRAG & DROP / TAP
+// ============================================================
+let dragWord = null;
+function dragStart(ev, word, idx) {
+  dragWord = { word, idx };
+  ev.dataTransfer.setData('text', word);
+  const dz = document.getElementById('drop-zone');
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add('drag-over'); };
+  dz.ondragleave = () => dz.classList.remove('drag-over');
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('drag-over'); fillDrop(word, idx); };
+}
+
+function touchStart(ev, word, idx) {
+  ev.preventDefault();
+  tapDrag(word, idx);
+}
+
+function tapDrag(word, idx) {
+  if (state.answered || state.dragAnswer !== null) return;
+  fillDrop(word, idx);
+}
+
+function fillDrop(word, idx) {
+  if (state.answered) return;
+  const q = QUESTIONS[state.currentQ];
+  state.dragAnswer = word;
+  const dz = document.getElementById('drop-zone');
+  dz.textContent = word;
+  dz.classList.add('filled');
+  document.getElementById(`dw-${idx}`).classList.add('used');
+
+  const correct = word === q.answer;
+  state.answered = true;
+  setTimeout(() => showFeedback(correct, q), 500);
+}
+
+function setupDrag(q) { /* rendered inline */ }
+
+// ============================================================
+// FEEDBACK & SCORING
+// ============================================================
+function showFeedback(correct, q) {
+  if (correct) {
+    const pts = 100 + state.streak * 10;
+    state.score += pts;
+    state.streak++;
+    state.correct++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+    document.getElementById('fb-emoji').textContent = ['🎉','⭐','🔥','💪','🚀','🏆'][Math.min(state.streak-1, 5)];
+    document.getElementById('fb-title').textContent = ['Correct!','Amazing!','On Fire!','Superstar!','LEGEND!','ULTIMATE!'][Math.min(state.streak-1,5)];
+    document.getElementById('fb-title').style.color = '#4C9A43';
+    document.getElementById('fb-msg').textContent = q.correct_feedback;
+    document.getElementById('fb-pts').textContent = `+${pts} pts` + (state.streak > 1 ? ` 🔥×${state.streak}` : '');
+    if (state.streak >= 2) launchConfetti();
+  } else {
+    state.streak = 0;
+    state.wrong++;
+    state.lives = Math.max(0, state.lives - 1);
+    updateStars();
+
+    document.getElementById('fb-emoji').textContent = ['😅','🤔','💡','😬'][state.wrong % 4];
+    document.getElementById('fb-title').textContent = 'Not quite!';
+    document.getElementById('fb-title').style.color = '#E74C3C';
+    document.getElementById('fb-msg').textContent = q.wrong_feedback;
+    document.getElementById('fb-pts').textContent = '0 pts — Try next one! 💪';
+  }
+
+  updateHUD();
+  document.getElementById('feedback-bubble').classList.add('show');
+  spawnFloatPoints(correct ? `+${100 + (state.streak-1)*10}` : '❌', correct ? '#FFD336' : '#E74C3C');
+}
+
+function updateStars() {
+  const stars = document.querySelectorAll('.star-icon');
+  const lit = state.lives;
+  stars.forEach((s, i) => s.classList.toggle('lit', i < lit));
+  state.stars = lit;
+}
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = state.score + ' pts';
+  document.getElementById('hud-streak').textContent = '🔥 ' + state.streak;
+  updateStars();
+}
+
+function nextQuestion() {
+  document.getElementById('feedback-bubble').classList.remove('show');
+  state.currentQ++;
+  setTimeout(renderQuestion, 200);
+}
+
+// ============================================================
+// END GAME
+// ============================================================
+function endGame() {
+  const stars = state.stars;
+  document.getElementById('final-score').textContent = state.score;
+  document.getElementById('stat-correct').textContent = state.correct;
+  document.getElementById('stat-streak').textContent = state.bestStreak;
+  document.getElementById('stat-wrong').textContent = state.wrong;
+  document.getElementById('stat-stars').textContent = stars;
+
+  showScreen('complete-screen');
+  launchConfetti();
+
+  const earned = state.correct >= 10 ? 3 : state.correct >= 7 ? 2 : 1;
+  setTimeout(() => {
+    const starEls = document.querySelectorAll('.complete-star');
+    starEls.forEach((s,i) => {
+      setTimeout(() => { if (i < earned) s.classList.add('lit'); }, i * 300);
+    });
+  }, 400);
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function launchConfetti() {
+  const colors = ['#FFD336','#FF6B9D','#4C9A43','#4A57B8','#FF8C42','#9B59B6','#4A90E2'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.cssText = `
+      left:${Math.random()*100}%;
+      top:0;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-duration:${1.5+Math.random()*2}s;
+      animation-delay:${Math.random()*0.5}s;
+    `;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3500);
+  }
+}
+
+function spawnFloatPoints(text, color) {
+  const el = document.createElement('div');
+  el.className = 'float-pts';
+  el.textContent = text;
+  el.style.cssText = `
+    left:${30+Math.random()*40}%;
+    top:${40+Math.random()*20}%;
+    color:${color};
+    font-size:${24+Math.random()*10}px;
+  `;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+// ============================================================
+// SOUND ENGINE (Web Audio API — no external files)
+// ============================================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+function playSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    const now = ctx.currentTime;
+    if (type === 'flip') {
+      o.type = 'sine'; o.frequency.setValueAtTime(600, now);
+      g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.15);
+      o.start(now); o.stop(now+0.15);
+    } else if (type === 'match') {
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(523, now);
+      o.frequency.setValueAtTime(659, now+0.1);
+      o.frequency.setValueAtTime(784, now+0.2);
+      g.gain.setValueAtTime(0.25, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.5);
+      o.start(now); o.stop(now+0.5);
+    } else if (type === 'wrong') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(200, now);
+      o.frequency.exponentialRampToValueAtTime(100, now+0.2);
+      g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.2);
+      o.start(now); o.stop(now+0.2);
+    }
+  } catch(e) {}
+}
+
+// Start stars as lit
+updateStars();
+document.querySelectorAll('.star-icon').forEach(s => s.classList.add('lit'));
+</script>
+</body>
+</html>
