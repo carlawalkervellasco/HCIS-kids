@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Fun Pack Games</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+  :root {
+    --yellow: #FFE45C;
+    --navy: #0F4C81;
+    --navy-dark: #0A3A63;
+    --text: #1B2A41;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--yellow);
+    min-height: 100vh;
+    color: var(--text);
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 16px 40px; }
+
+  header { text-align: center; margin-bottom: 26px; }
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 46px;
+    color: var(--navy);
+    text-shadow: 3px 3px 0 #fff, 6px 6px 0 rgba(0,0,0,0.12);
+    line-height: 1.05;
+  }
+  .sub { font-weight: 800; font-size: 17px; margin-top: 10px; opacity: .75; }
+
+  .units { display: flex; flex-direction: column; gap: 14px; }
+
+  .unit {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+    overflow: hidden;
+  }
+  .unit-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: none;
+    border: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .unit-icon {
+    width: 58px; height: 58px; flex: none;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+  .unit-info { flex: 1; min-width: 0; }
+  .unit-num { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; opacity: .55; }
+  .unit-title { font-family: 'Fredoka One', cursive; font-size: 24px; color: var(--navy); }
+  .unit-count { font-size: 13px; font-weight: 700; opacity: .6; }
+  .chev { font-size: 20px; color: var(--navy); transition: transform .2s; }
+  .unit.open .chev { transform: rotate(90deg); }
+
+  .unit-body { display: none; padding: 0 16px 16px; }
+  .unit.open .unit-body { display: block; }
+
+  .vocab { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .vocab span {
+    background: #F1F4F8;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .game {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #fff;
+    background: var(--navy);
+    box-shadow: 0 4px 0 var(--navy-dark);
+    font-weight: 800;
+    transition: transform .1s;
+  }
+  .game:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy-dark); }
+  .game .g-icon { font-size: 26px; }
+  .game small { display: block; font-weight: 600; opacity: .8; font-size: 12px; }
+
+  .soon {
+    padding: 12px;
+    border-radius: 14px;
+    background: #F1F4F8;
+    font-weight: 700;
+    font-size: 14px;
+    opacity: .7;
+    text-align: center;
+  }
+
+  footer { text-align: center; margin-top: 30px; font-size: 13px; font-weight: 700; opacity: .55; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">English Fun Pack<br>Games</div>
+    <div class="sub">Choose a unit and play! 🎮</div>
+  </header>
+
+  <div class="units" id="units"></div>
+
+  <footer>English Fun Pack · carlawalker.com.br</footer>
+</div>
+
+<script>
+// To add a game: put its file in the unit folder and add it to that unit's "games" list.
+const UNITS = [
+  { title: 'My Pets', icon: '🐶', color: '#FFD6E8',
+    vocab: ['dog','cat','fish','turtle','bird','parrot','rabbit','hamster','iguana','guinea pig'],
+    games: [
+      { title: 'Pet Wheels', desc: 'Spin and match', icon: '🎡', href: 'pets/pets-match.html' },
+      { title: 'Have Fun with HAVE', desc: 'Grammar: have / don\'t have / Do...?', icon: '🧩', href: 'pets/pets-grammar.html' }
+    ] },
+  { title: 'Free Time Fun', icon: '🪁', color: '#D9F2FF',
+    vocab: ['sing','draw','dance','listen to music','play with toys','paint','read','fly a kite','play the guitar','do relaxing activities'],
+    games: [] },
+  { title: 'Yummy Fruit', icon: '🍓', color: '#FFE0D6',
+    vocab: ['apple','watermelon','strawberry','pineapple','pear','banana','cherry','lime','lemon','orange'],
+    games: [] },
+  { title: 'Fast Food Fun', icon: '🍔', color: '#FFF1C9',
+    vocab: ['nuggets','fries','burger','popcorn','pizza','donut','hot dog','fried chicken','cookie','soda'],
+    games: [] },
+  { title: 'My Furniture', icon: '🛋️', color: '#E6DEFF',
+    vocab: ['couch','shower','toilet','chair','bed','wardrobe','lamp','table','stove','fridge'],
+    games: [] },
+  { title: 'Wild and Free', icon: '🦁', color: '#E2F5D3',
+    vocab: ['raccoon','zebra','monkey','crocodile','hippo','lion','rhino','tiger','giraffe','elephant'],
+    games: [] },
+  { title: 'Around Town', icon: '🏙️', color: '#D6ECFF',
+    vocab: ['ice cream parlor','clothes shop','supermarket','movie theater','restaurant','zoo','park','toy shop','bookshop','bakery'],
+    games: [] },
+  { title: "What's the Matter?", icon: '🤒', color: '#FFE3E3',
+    vocab: ['toothache','broken arm','backache','flu','fever','sore throat','cut','earache','headache','cough'],
+    games: [] },
+  { title: 'The Salad Buffet', icon: '🥕', color: '#E4F7DF',
+    vocab: ['corn','carrot','onion','broccoli','cucumber','beet','lettuce','eggplant','tomato','potato'],
+    games: [] },
+  { title: "Let's Play!", icon: '⚽', color: '#DDEBFF',
+    vocab: ['play soccer','play basketball','play tennis','swim','run','play baseball','play hockey','play badminton','play volleyball','ride a bike'],
+    games: [] }
+];
+
+document.getElementById('units').innerHTML = UNITS.map((u, i) => `
+  <div class="unit${u.games.length ? ' open' : ''}" id="unit-${i}">
+    <button class="unit-head" onclick="document.getElementById('unit-${i}').classList.toggle('open')">
+      <div class="unit-icon" style="background:${u.color}">${u.icon}</div>
+      <div class="unit-info">
+        <div class="unit-num">Unit ${i + 1}</div>
+        <div class="unit-title">${u.title}</div>
+        <div class="unit-count">${u.games.length ? u.games.length + (u.games.length === 1 ? ' game' : ' games') : 'Coming soon'}</div>
+      </div>
+      <div class="chev">▶</div>
+    </button>
+    <div class="unit-body">
+      <div class="vocab">${u.vocab.map(v => `<span>${v}</span>`).join('')}</div>
+      ${u.games.length
+        ? `<div class="games">${u.games.map(g => `
+            <a class="game" href="${g.href}">
+              <span class="g-icon">${g.icon}</span>
+              <span>${g.title}<small>${g.desc}</small></span>
+            </a>`).join('')}</div>`
+        : `<div class="soon">Games coming soon! 🚧</div>`}
+    </div>
+  </div>`).join('');
+</script>
+</body>
+</html>

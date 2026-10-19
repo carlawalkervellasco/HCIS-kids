@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Have Fun with HAVE – My Pets</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+  :root {
+    --yellow: #FFE45C;
+    --navy: #0F4C81;
+    --navy-dark: #0A3A63;
+    --purple: #7B3FBF;
+    --purple-light: #EFE4FF;
+    --green: #3FA34D;
+    --green-light: #E3F6E5;
+    --red: #E2453C;
+    --red-light: #FFE5E3;
+    --blue: #1E7FD8;
+    --gold: #FFB300;
+    --text: #1B2A41;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--yellow);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    color: var(--text);
+  }
+
+  .paws { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .paws span { position: absolute; font-size: 54px; opacity: 0.12; }
+
+  #app { max-width: 520px; margin: 0 auto; min-height: 100vh; position: relative; z-index: 1; }
+
+  .screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; padding: 16px; }
+  .screen.active { display: flex; animation: screenIn .35s ease-out; }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- HOME ---------- */
+  #home-screen { justify-content: center; text-align: center; }
+  .game-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 48px;
+    color: var(--navy);
+    text-shadow: 3px 3px 0 #fff, 6px 6px 0 rgba(0,0,0,0.12);
+    line-height: 1.05;
+    animation: logoBounce 2s ease-in-out infinite;
+  }
+  @keyframes logoBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .game-subtitle { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--navy-dark); margin-top: 8px; opacity: .8; }
+  .mascot { font-size: 70px; margin: 16px 0; animation: wiggle 3s ease-in-out infinite; display: inline-block; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
+  .mission-list { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-bottom: 22px; }
+  .mission {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-weight: 800;
+    font-size: 17px;
+    text-align: left;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+  }
+  .mission .num {
+    width: 36px; height: 36px; flex: none;
+    border-radius: 50%;
+    background: var(--navy); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive;
+  }
+  .mission small { display: block; font-weight: 600; font-size: 13px; opacity: .65; }
+
+  .btn-big {
+    background: var(--navy);
+    color: #fff;
+    border: 3px solid #fff;
+    border-radius: 50px;
+    padding: 14px 44px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--navy-dark);
+    transition: transform .1s;
+  }
+  .btn-big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--navy-dark); }
+  .btn-big.green { background: var(--green); box-shadow: 0 6px 0 #2B7A36; }
+  .btn-big[disabled] { opacity: .45; pointer-events: none; }
+  .back-link { margin-top: 18px; font-weight: 800; font-size: 17px; color: var(--navy); text-decoration: none; }
+  .credit { margin-top: 16px; font-size: 13px; font-weight: 700; opacity: .55; }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .round-btn {
+    width: 44px; height: 44px; flex: none;
+    border-radius: 50%;
+    background: var(--navy);
+    border: 3px solid #fff;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .score-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 6px 16px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 24px;
+    color: var(--navy);
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+    transition: transform .15s;
+  }
+  .score-box.glow { animation: scoreGlow .7s ease-out; }
+  @keyframes scoreGlow {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,179,0,0.9); }
+    40% { transform: scale(1.18); box-shadow: 0 0 22px 8px rgba(255,179,0,0.8); }
+    100% { transform: scale(1); box-shadow: 0 4px 0 rgba(0,0,0,0.1); }
+  }
+  .streak {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    color: #E8590C;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .part-title {
+    width: 100%;
+    font-family: 'Fredoka One', cursive;
+    font-size: 15px;
+    color: var(--navy);
+    opacity: .75;
+    display: flex; justify-content: space-between;
+  }
+  .progress { display: flex; gap: 5px; width: 100%; margin: 6px 0 14px; }
+  .progress div { flex: 1; height: 10px; border-radius: 5px; background: rgba(15,76,129,0.18); transition: background .3s; }
+  .progress .done { background: var(--green); }
+  .progress .now { background: var(--navy); }
+
+  .card {
+    width: 100%;
+    background: #fff;
+    border-radius: 24px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+    position: relative;
+  }
+  .card-title { font-family: 'Fredoka One', cursive; font-size: 26px; text-align: center; margin-bottom: 4px; }
+  .card-pt { text-align: center; font-weight: 700; font-size: 14px; opacity: .6; margin-bottom: 14px; }
+
+  /* ---------- PART 1: LEARN ---------- */
+  .learn-card { border: 4px solid var(--purple); }
+  .rule {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--purple-light);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-weight: 800;
+    font-size: 17px;
+  }
+  .rule .dog { font-size: 34px; flex: none; }
+  .rule small { display: block; font-weight: 600; font-size: 13px; opacity: .7; }
+
+  .examples { display: flex; flex-direction: column; gap: 10px; }
+  .example {
+    display: flex; align-items: center; gap: 10px;
+    background: #F6F7FB;
+    border: 3px solid transparent;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 21px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .1s, border-color .2s, background .2s;
+    position: relative;
+  }
+  .example:active { transform: scale(.97); }
+  .example .ico { font-size: 26px; flex: none; }
+  .example .spk { margin-left: auto; font-size: 18px; opacity: .5; }
+  .example.heard { border-color: var(--gold); background: #FFF8E1; }
+  .example.heard .spk { opacity: 1; }
+  .w-sub { color: var(--blue); }
+  .w-have { color: var(--green); background: var(--green-light); border-radius: 6px; padding: 0 4px; }
+  .w-dont { color: var(--red); background: var(--red-light); border-radius: 6px; padding: 0 4px; }
+  .w-do { color: var(--purple); background: var(--purple-light); border-radius: 6px; padding: 0 4px; }
+  .answer-line { font-size: 18px; margin-top: 2px; }
+
+  .learn-hint { text-align: center; font-weight: 800; color: var(--navy); margin: 14px 0 4px; font-size: 15px; }
+  .learn-nav { margin-top: 16px; display: flex; justify-content: center; }
+
+  /* ---------- PART 2: WORD ORDER ---------- */
+  .order-card { border: 4px solid var(--blue); }
+  .slot-line {
+    min-height: 76px;
+    border-radius: 16px;
+    border: 3px dashed rgba(30,127,216,0.4);
+    background: #F2F8FF;
+    padding: 10px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+    transition: border-color .2s, background .2s;
+  }
+  .slot-line.good { border: 3px solid var(--green); background: var(--green-light); }
+  .slot-line.bad { border: 3px solid var(--red); background: var(--red-light); animation: shake .4s; }
+  .slot-line .placeholder { font-weight: 700; opacity: .4; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 56px; }
+  .tile {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 21px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #155C9E;
+    animation: pop .25s ease-out;
+  }
+  .tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #155C9E; }
+  .tile.placed { background: #fff; color: var(--navy); box-shadow: 0 4px 0 rgba(0,0,0,0.15); border: 2px solid rgba(15,76,129,0.2); }
+  .tile.punct { min-width: 46px; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .final-sentence { font-size: 24px; font-weight: 900; color: var(--green); }
+
+  .actions { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+  .btn-small {
+    background: #fff;
+    color: var(--navy);
+    border: 3px solid var(--navy);
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .feedback { min-height: 34px; margin-top: 12px; text-align: center; font-family: 'Fredoka One', cursive; font-size: 22px; }
+  .feedback.good { color: var(--green); }
+  .feedback.bad { color: var(--red); }
+  .feedback small { display: block; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; color: var(--text); opacity: .75; }
+
+  /* ---------- PART 3: Q & A ---------- */
+  .qa-card { border: 4px solid var(--green); }
+  .chat { display: flex; flex-direction: column; gap: 16px; margin: 6px 0 10px; min-height: 250px; }
+  .bubble {
+    max-width: 85%;
+    border-radius: 20px;
+    padding: 14px 16px;
+    font-size: 22px;
+    font-weight: 800;
+    position: relative;
+    animation: pop .3s ease-out;
+  }
+  .bubble.q { align-self: flex-start; background: var(--purple-light); border-bottom-left-radius: 4px; display: flex; gap: 10px; align-items: center; }
+  .bubble.q .who { font-size: 30px; }
+  .bubble.a { align-self: flex-end; background: transparent; padding: 0; display: flex; gap: 10px; align-items: center; }
+  .bubble.a .who { font-size: 30px; }
+
+  .pick-box { position: relative; }
+  .pick-btn {
+    min-width: 190px;
+    background: #fff;
+    border: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--text);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 4px 0 rgba(255,179,0,0.5);
+    animation: pulseBox 1.6s ease-in-out infinite;
+  }
+  .pick-btn .ph { opacity: .45; }
+  @keyframes pulseBox { 0%,100% { box-shadow: 0 4px 0 rgba(255,179,0,0.5); } 50% { box-shadow: 0 4px 0 rgba(255,179,0,0.5), 0 0 0 6px rgba(255,179,0,0.25); } }
+  .pick-btn.good { border-color: var(--green); background: var(--green-light); color: var(--green); animation: none; box-shadow: none; }
+  .pick-btn.bad { border-color: var(--red); background: var(--red-light); color: var(--red); animation: shake .4s; box-shadow: none; }
+  .pick-menu {
+    position: absolute; right: 0; top: calc(100% + 6px);
+    background: #fff;
+    border: 3px solid var(--purple);
+    border-radius: 16px;
+    overflow: hidden;
+    min-width: 100%;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    z-index: 5;
+    display: none;
+    animation: pop .2s ease-out;
+  }
+  .pick-box.open .pick-menu { display: block; }
+  .pick-menu button {
+    display: block; width: 100%;
+    border: none; background: #fff;
+    padding: 14px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px; font-weight: 800;
+    color: var(--purple);
+    text-align: left;
+    cursor: pointer;
+  }
+  .pick-menu button + button { border-top: 2px solid var(--purple-light); }
+  .pick-menu button:hover, .pick-menu button:active { background: var(--purple-light); }
+
+  /* ---------- FX ---------- */
+  .float-points {
+    position: fixed;
+    z-index: 50;
+    pointer-events: none;
+    font-family: 'Fredoka One', cursive;
+    font-size: 34px;
+    color: var(--gold);
+    text-shadow: 0 0 10px #fff, 0 0 18px rgba(255,179,0,0.9), 2px 2px 0 #B36B00;
+    animation: floatUp 1.2s ease-out forwards;
+    transform: translate(-50%, -50%);
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(.5); }
+    20% { opacity: 1; transform: translate(-50%, -70%) scale(1.25); }
+    100% { opacity: 0; transform: translate(-50%, -260%) scale(1); }
+  }
+  .spark {
+    position: fixed;
+    z-index: 49;
+    pointer-events: none;
+    font-size: 22px;
+    animation: spark .9s ease-out forwards;
+  }
+  @keyframes spark {
+    from { opacity: 1; transform: translate(0,0) scale(1) rotate(0); }
+    to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4) rotate(220deg); }
+  }
+
+  .banner {
+    position: fixed; left: 50%; top: 40%;
+    transform: translate(-50%, -50%) scale(0);
+    z-index: 60;
+    background: #fff;
+    border: 4px solid var(--gold);
+    border-radius: 24px;
+    padding: 18px 28px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 30px;
+    color: var(--navy);
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255,179,0,0.7);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .banner.show { animation: bannerPop 1.6s ease-out forwards; }
+  @keyframes bannerPop {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-8deg); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.15) rotate(3deg); opacity: 1; }
+    30% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+    80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(.8); opacity: 0; }
+  }
+
+  /* ---------- END ---------- */
+  #end-screen { justify-content: center; text-align: center; }
+  .end-title { font-family: 'Fredoka One', cursive; font-size: 44px; color: var(--navy); }
+  .stars { font-size: 60px; margin: 6px 0; letter-spacing: 6px; }
+  .stars span { display: inline-block; animation: starIn .5s ease-out backwards; }
+  .stars span:nth-child(2) { animation-delay: .3s; }
+  .stars span:nth-child(3) { animation-delay: .6s; }
+  .stars .off { filter: grayscale(1); opacity: .3; }
+  @keyframes starIn { from { transform: scale(0) rotate(-180deg); } to { transform: none; } }
+  .end-score {
+    font-family: 'Fredoka One', cursive;
+    font-size: 30px;
+    color: var(--gold);
+    text-shadow: 2px 2px 0 #B36B00;
+    margin: 8px 0 4px;
+  }
+  .end-detail { font-weight: 800; margin-bottom: 22px; opacity: .75; }
+</style>
+</head>
+<body>
+<div class="paws" id="paws"></div>
+<div class="banner" id="banner"></div>
+
+<div id="app">
+
+  <!-- HOME -->
+  <div class="screen active" id="home-screen">
+    <div class="game-logo">Have Fun<br>with HAVE!</div>
+    <div class="game-subtitle">Unit 1 · My Pets · Grammar</div>
+    <div class="mascot">🐶</div>
+    <div class="mission-list">
+      <div class="mission"><span class="num">1</span><span>Learn<small>Aprenda: have, don't have, Do...?</small></span></div>
+      <div class="mission"><span class="num">2</span><span>Put the words in order<small>Coloque as palavras em ordem</small></span></div>
+      <div class="mission"><span class="num">3</span><span>Questions and answers<small>Escolha a resposta certa</small></span></div>
+    </div>
+    <button class="btn-big" onclick="startGame()">▶ PLAY</button>
+    <a class="back-link" href="../index.html">← All games</a>
+    <div class="credit">English Fun Pack · carlawalker.com.br</div>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen" id="game-screen">
+    <div class="hud">
+      <button class="round-btn" onclick="goHome()" title="Menu">☰</button>
+      <div class="streak" id="streak"></div>
+      <div class="score-box" id="score-box">⭐ <span id="score">0</span></div>
+      <button class="round-btn" id="sound-btn" onclick="toggleSound()" title="Sound">🔊</button>
+    </div>
+    <div class="part-title"><span id="part-name"></span><span id="part-count"></span></div>
+    <div class="progress" id="progress"></div>
+    <div id="stage" style="width:100%"></div>
+  </div>
+
+  <!-- END -->
+  <div class="screen" id="end-screen">
+    <div class="end-title" id="end-title">Amazing!</div>
+    <div class="mascot">🏆</div>
+    <div class="stars" id="stars"></div>
+    <div class="end-score" id="end-score"></div>
+    <div class="end-detail" id="end-detail"></div>
+    <button class="btn-big" onclick="startGame()">🔄 Play again</button>
+    <a class="back-link" href="../index.html">← All games</a>
+    <div class="credit">English Fun Pack · carlawalker.com.br</div>
+  </div>
+
+</div>
+
+<script src="../shared/voice.js"></script>
+<script>
+// ---------- Content (Unit 1 – My Pets, Grammar page) ----------
+const LEARN = [
+  {
+    title: 'Affirmative', pt: 'Afirmativa', color: 'var(--green)',
+    rule: ['<span class="w-sub">I, you, we, they</span> + <span class="w-have">have</span>', 'Para dizer o que a gente TEM.'],
+    examples: [
+      { ico: '🐶', html: '<span class="w-sub">I</span> <span class="w-have">have</span> a dog.', say: 'I have a dog.' },
+      { ico: '🐦', html: '<span class="w-sub">You</span> <span class="w-have">have</span> a bird.', say: 'You have a bird.' },
+      { ico: '🦎', html: '<span class="w-sub">They</span> <span class="w-have">have</span> an iguana.', say: 'They have an iguana.' },
+      { ico: '🐟', html: '<span class="w-sub">We</span> <span class="w-have">have</span> a fish.', say: 'We have a fish.' }
+    ]
+  },
+  {
+    title: 'Negative', pt: 'Negativa', color: 'var(--red)',
+    rule: ['<span class="w-sub">I, you, we, they</span> + <span class="w-dont">don\'t</span> <span class="w-have">have</span>', 'Para dizer o que a gente NÃO tem.'],
+    examples: [
+      { ico: '🐰', html: '<span class="w-sub">I</span> <span class="w-dont">don\'t</span> <span class="w-have">have</span> a rabbit.', say: "I don't have a rabbit." },
+      { ico: '🐹', html: '<span class="w-sub">You</span> <span class="w-dont">don\'t</span> <span class="w-have">have</span> a hamster.', say: "You don't have a hamster." },
+      { ico: '🐢', html: '<span class="w-sub">They</span> <span class="w-dont">don\'t</span> <span class="w-have">have</span> a turtle.', say: "They don't have a turtle." },
+      { ico: '🐾', html: '<span class="w-sub">We</span> <span class="w-dont">don\'t</span> <span class="w-have">have</span> a guinea pig.', say: "We don't have a guinea pig." }
+    ]
+  },
+  {
+    title: 'Questions', pt: 'Perguntas e respostas curtas', color: 'var(--purple)',
+    rule: ['<span class="w-do">Do</span> + <span class="w-sub">you / they</span> + <span class="w-have">have</span> ...?', 'Para PERGUNTAR. Responda com do ou don\'t.'],
+    examples: [
+      { ico: '🐰', html: '<span class="w-do">Do</span> <span class="w-sub">you</span> <span class="w-have">have</span> a rabbit?<div class="answer-line">👍 Yes, <span class="w-sub">I</span> <span class="w-do">do</span>.</div>', say: 'Do you have a rabbit? Yes, I do.' },
+      { ico: '🐟', html: '<span class="w-do">Do</span> <span class="w-sub">they</span> <span class="w-have">have</span> a fish?<div class="answer-line">👎 No, <span class="w-sub">they</span> <span class="w-dont">don\'t</span>.</div>', say: "Do they have a fish? No, they don't." }
+    ]
+  }
+];
+
+// Word order (exact sentences from the book page)
+const ORDER = [
+  { words: ['I', 'have', 'a', 'rabbit', '.'] },
+  { words: ['they', "don't", 'have', 'a', 'hamster', '.'] },
+  { words: ['do', 'you', 'have', 'a', 'fish', '?'] },
+  { words: ['they', 'have', 'a', 'grey', 'cat', '.'] },
+  { words: ['we', 'have', 'two', 'green', 'parrots', '.'] },
+  { words: ['do', 'they', 'have', 'an', 'iguana', '?'] }
+];
+
+// Questions and answers: one right, one totally wrong
+const QA = [
+  { q: 'Do you have a grey cat?', ico: '🐱', right: "No, I don't.", wrong: 'Yes, they do.' },
+  { q: 'Do they have a blue bird?', ico: '🐦', right: 'Yes, they do.', wrong: "No, I don't." },
+  { q: 'Do we have an iguana?', ico: '🦎', right: "No, we don't.", wrong: 'Yes, they do.' },
+  { q: 'Do I have a brown dog?', ico: '🐶', right: 'Yes, you do.', wrong: "No, they don't." },
+  { q: 'Do you have a rabbit?', ico: '🐰', right: 'Yes, I do.', wrong: "No, they don't." },
+  { q: 'Do they have a fish?', ico: '🐟', right: "No, they don't.", wrong: 'Yes, I do.' }
+];
+
+const POINTS = { listen: 10, firstTry: 100, retry: 50, streakBonus: 50 };
+
+// ---------- Helpers ----------
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const $ = id => document.getElementById(id);
+
+// ---------- Sound ----------
+let soundOn = true;
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx = null;
+function tone(freq, dur = 0.1, type = 'sine', vol = 0.15, delay = 0) {
+  if (!soundOn || !AudioCtx) return;
+  try {
+    actx = actx || new AudioCtx();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = actx.currentTime + delay;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const sfx = {
+  tap: () => tone(600, 0.05, 'square', 0.05),
+  coin: () => { tone(988, 0.08, 'square', 0.08); tone(1319, 0.2, 'square', 0.08, 0.08); },
+  good: () => { tone(523, 0.12, 'triangle', 0.2); tone(659, 0.12, 'triangle', 0.2, 0.1); tone(784, 0.25, 'triangle', 0.2, 0.2); },
+  bad: () => { tone(220, 0.18, 'sawtooth', 0.12); tone(180, 0.25, 'sawtooth', 0.12, 0.15); },
+  fanfare: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.2, i * 0.13))
+};
+function say(text) {
+  if (soundOn) Voice.speak(text);
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  $('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+  if (!soundOn) Voice.stop();
+}
+
+// ---------- FX ----------
+function centerOf(el) {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+function floatPoints(el, text) {
+  const { x, y } = centerOf(el);
+  const f = document.createElement('div');
+  f.className = 'float-points';
+  f.textContent = text;
+  f.style.left = x + 'px'; f.style.top = y + 'px';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1300);
+}
+function sparkles(el, count = 12) {
+  const { x, y } = centerOf(el);
+  const icons = ['⭐', '✨', '🌟', '🐾'];
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.textContent = icons[i % icons.length];
+    const ang = (Math.PI * 2 * i) / count, dist = 70 + Math.random() * 60;
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    s.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 950);
+  }
+}
+function banner(text) {
+  const b = $('banner');
+  b.innerHTML = text;
+  b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+}
+
+// ---------- Score ----------
+let score = 0, shownScore = 0, streak = 0, firstTryCount = 0, totalTasks = 0;
+function addPoints(n, el) {
+  score += n;
+  if (el) { floatPoints(el, '+' + n); sparkles(el, n >= 100 ? 14 : 6); }
+  const box = $('score-box');
+  box.classList.remove('glow'); void box.offsetWidth; box.classList.add('glow');
+  animateScore();
+}
+function animateScore() {
+  const step = () => {
+    if (shownScore === score) return;
+    shownScore += Math.max(1, Math.ceil((score - shownScore) / 6));
+    if (shownScore > score) shownScore = score;
+    $('score').textContent = shownScore;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function hit(firstTry, el) {
+  totalTasks++;
+  if (firstTry) {
+    firstTryCount++;
+    streak++;
+    addPoints(POINTS.firstTry, el);
+    if (streak > 0 && streak % 3 === 0) {
+      setTimeout(() => { banner(`🔥 ${streak} in a row!<br>+${POINTS.streakBonus}`); addPoints(POINTS.streakBonus); sfx.fanfare(); }, 600);
+    }
+  } else {
+    streak = 0;
+    addPoints(POINTS.retry, el);
+  }
+  renderStreak();
+}
+function miss() { streak = 0; renderStreak(); }
+function renderStreak() { $('streak').textContent = streak >= 2 ? `🔥 x${streak}` : ''; }
+
+// ---------- Flow ----------
+const PARTS = [
+  { name: '1 · Learn', steps: LEARN.length, render: renderLearn },
+  { name: '2 · Word order', steps: ORDER.length, render: renderOrder },
+  { name: '3 · Questions & answers', steps: QA.length, render: renderQA }
+];
+let partIdx = 0, stepIdx = 0, orderItems = [];
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function goHome() { Voice.stop(); show('home-screen'); }
+
+function startGame() {
+  score = 0; shownScore = 0; streak = 0; firstTryCount = 0; totalTasks = 0;
+  $('score').textContent = 0; renderStreak();
+  orderItems = shuffle(ORDER);
+  partIdx = 0; stepIdx = 0;
+  show('game-screen');
+  renderStep();
+}
+
+function renderStep() {
+  const part = PARTS[partIdx];
+  $('part-name').textContent = part.name;
+  $('part-count').textContent = `${stepIdx + 1} / ${part.steps}`;
+  $('progress').innerHTML = Array.from({ length: part.steps }, (_, i) =>
+    `<div class="${i < stepIdx ? 'done' : i === stepIdx ? 'now' : ''}"></div>`).join('');
+  part.render();
+  window.scrollTo(0, 0);
+}
+
+function nextStep() {
+  stepIdx++;
+  if (stepIdx >= PARTS[partIdx].steps) {
+    partIdx++; stepIdx = 0;
+    if (partIdx >= PARTS.length) { endGame(); return; }
+    const names = ['', '🧩 Part 2: Word order!', '💬 Part 3: Questions!'];
+    banner(names[partIdx]); sfx.fanfare();
+  }
+  renderStep();
+}
+
+// ---------- Part 1: Learn ----------
+function renderLearn() {
+  const l = LEARN[stepIdx];
+  $('stage').innerHTML = `
+    <div class="card learn-card" style="border-color:${l.color}">
+      <div class="card-title" style="color:${l.color}">${l.title}</div>
+      <div class="card-pt">${l.pt}</div>
+      <div class="rule"><span class="dog">🐶</span><span>${l.rule[0]}<small>${l.rule[1]}</small></span></div>
+      <div class="examples">
+        ${l.examples.map((e, i) => `
+          <div class="example" id="ex-${i}" onclick="hearExample(${i})">
+            <span class="ico">${e.ico}</span><span>${e.html}</span><span class="spk">🔊</span>
+          </div>`).join('')}
+      </div>
+      <div class="learn-hint" id="learn-hint">👆 Tap each sentence to listen! <span style="opacity:.6">(toque para ouvir)</span></div>
+      <div class="learn-nav"><button class="btn-big green" id="learn-next" onclick="nextStep()" disabled>Next ▶</button></div>
+    </div>`;
+}
+function hearExample(i) {
+  const e = LEARN[stepIdx].examples[i];
+  const el = $('ex-' + i);
+  say(e.say);
+  if (!el.classList.contains('heard')) {
+    el.classList.add('heard');
+    sfx.coin();
+    addPoints(POINTS.listen, el);
+  }
+  const all = document.querySelectorAll('.example').length;
+  if (document.querySelectorAll('.example.heard').length === all) {
+    $('learn-next').disabled = false;
+    $('learn-hint').textContent = stepIdx === LEARN.length - 1 ? '🎉 Great! Ready to play?' : '🎉 Great! Next card!';
+  }
+}
+
+// ---------- Part 2: Word order ----------
+let orderState = null;
+function renderOrder() {
+  const item = orderItems[stepIdx];
+  // shuffle until the order is different from the answer
+  let pool;
+  do { pool = shuffle(item.words.map((w, i) => ({ w, id: i }))); } while (pool.map(p => p.w).join(' ') === item.words.join(' '));
+  orderState = { item, pool, placed: [], tries: 0, done: false };
+  $('stage').innerHTML = `
+    <div class="card order-card">
+      <div class="card-title" style="color:var(--blue)">Put the words in order</div>
+      <div class="card-pt">Toque nas palavras na ordem certa</div>
+      <div class="slot-line" id="slot-line"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="actions">
+        <button class="btn-small" onclick="clearOrder()">↺ Clear</button>
+        <button class="btn-big green" id="check-btn" onclick="checkOrder()" disabled>Check ✔</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>`;
+  drawOrder();
+}
+function tileLabel(w) { return w; }
+function drawOrder() {
+  const s = orderState;
+  const line = $('slot-line');
+  line.className = 'slot-line';
+  line.innerHTML = s.placed.length
+    ? s.placed.map(p => `<button class="tile placed${/[.?]/.test(p.w) ? ' punct' : ''}" onclick="unplace(${p.id})">${tileLabel(p.w)}</button>`).join('')
+    : '<span class="placeholder">Your sentence here...</span>';
+  $('tiles').innerHTML = s.pool.filter(p => !s.placed.includes(p))
+    .map(p => `<button class="tile${/[.?]/.test(p.w) ? ' punct' : ''}" onclick="place(${p.id})">${tileLabel(p.w)}</button>`).join('');
+  $('check-btn').disabled = s.placed.length !== s.pool.length;
+}
+function place(id) {
+  if (orderState.done) return;
+  sfx.tap();
+  orderState.placed.push(orderState.pool.find(p => p.id === id));
+  drawOrder();
+}
+function unplace(id) {
+  if (orderState.done) return;
+  sfx.tap();
+  orderState.placed = orderState.placed.filter(p => p.id !== id);
+  drawOrder();
+}
+function clearOrder() { if (orderState.done) return; orderState.placed = []; drawOrder(); }
+function sentenceText(words) {
+  const s = words.join(' ').replace(/ ([.?])$/, '$1');
+  return s[0].toUpperCase() + s.slice(1);
+}
+function checkOrder() {
+  const s = orderState;
+  const answer = s.placed.map(p => p.w).join(' ');
+  const line = $('slot-line');
+  const fb = $('feedback');
+  if (answer === s.item.words.join(' ')) {
+    s.done = true;
+    const text = sentenceText(s.item.words);
+    line.className = 'slot-line good';
+    line.innerHTML = `<span class="final-sentence">${text}</span>`;
+    sfx.good(); say(text);
+    hit(s.tries === 0, line);
+    fb.className = 'feedback good';
+    fb.innerHTML = s.tries === 0 ? '🎉 Excellent!' : '👍 Good job!';
+    $('tiles').innerHTML = '';
+    document.querySelector('.actions').innerHTML = `<button class="btn-big green" onclick="nextStep()">Next ▶</button>`;
+  } else {
+    s.tries++;
+    miss();
+    sfx.bad();
+    line.classList.remove('bad'); void line.offsetWidth; line.classList.add('bad');
+    fb.className = 'feedback bad';
+    if (s.tries >= 2) {
+      // show how it starts as a hint
+      const start = sentenceText(s.item.words).split(' ').slice(0, 2).join(' ');
+      fb.innerHTML = `Try again! <small>💡 It starts with: "${start}..."</small>`;
+    } else {
+      const first = s.item.words[0];
+      const isQ = s.item.words[s.item.words.length - 1] === '?';
+      fb.innerHTML = `Try again! <small>💡 ${isQ ? 'Questions start with "Do".' : `Start with "${first[0].toUpperCase() + first.slice(1)}".`}</small>`;
+    }
+    setTimeout(() => { s.placed = []; drawOrder(); }, 900);
+  }
+}
+
+// ---------- Part 3: Q & A ----------
+let qaState = null;
+function renderQA() {
+  const item = QA[stepIdx];
+  const options = shuffle([{ t: item.right, ok: true }, { t: item.wrong, ok: false }]);
+  qaState = { item, options, tries: 0, done: false };
+  $('stage').innerHTML = `
+    <div class="card qa-card">
+      <div class="card-title" style="color:var(--green)">Choose the answer</div>
+      <div class="card-pt">Abra a caixa e escolha a resposta certa</div>
+      <div class="chat">
+        <div class="bubble q" onclick="say(qaState.item.q)"><span class="who">${item.ico}</span><span>${item.q} 🔊</span></div>
+        <div class="bubble a">
+          <div class="pick-box" id="pick-box">
+            <button class="pick-btn" id="pick-btn" onclick="toggleMenu()"><span class="ph">Choose...</span><span>▼</span></button>
+            <div class="pick-menu">
+              ${options.map((o, i) => `<button onclick="pickAnswer(${i})">${o.t}</button>`).join('')}
+            </div>
+          </div>
+          <span class="who">🧒</span>
+        </div>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions" id="qa-actions"></div>
+    </div>`;
+  say(item.q);
+}
+function toggleMenu() {
+  if (qaState.done) return;
+  sfx.tap();
+  $('pick-box').classList.toggle('open');
+}
+function pickAnswer(i) {
+  const s = qaState, o = s.options[i];
+  const btn = $('pick-btn'), fb = $('feedback');
+  $('pick-box').classList.remove('open');
+  btn.innerHTML = `<span>${o.t}</span>`;
+  if (o.ok) {
+    s.done = true;
+    btn.className = 'pick-btn good';
+    btn.innerHTML = `<span>✔ ${o.t}</span>`;
+    sfx.good(); say(o.t);
+    hit(s.tries === 0, btn);
+    fb.className = 'feedback good';
+    fb.innerHTML = s.tries === 0 ? '🎉 Correct!' : '👍 Now it\'s right!';
+    $('qa-actions').innerHTML = `<button class="btn-big green" onclick="nextStep()">${stepIdx === QA.length - 1 ? 'Finish 🏁' : 'Next ▶'}</button>`;
+  } else {
+    s.tries++;
+    miss();
+    btn.className = 'pick-btn'; void btn.offsetWidth; btn.className = 'pick-btn bad';
+    sfx.bad();
+    fb.className = 'feedback bad';
+    fb.innerHTML = 'Oops! Try again! <small>💡 Look at the question: who has the pet?</small>';
+    setTimeout(() => { if (!s.done) { btn.className = 'pick-btn'; btn.innerHTML = '<span class="ph">Choose...</span><span>▼</span>'; } }, 1000);
+  }
+}
+document.addEventListener('click', e => {
+  const box = $('pick-box');
+  if (box && !box.contains(e.target)) box.classList.remove('open');
+});
+
+// ---------- End ----------
+function endGame() {
+  const pct = totalTasks ? firstTryCount / totalTasks : 0;
+  const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+  $('end-title').textContent = stars === 3 ? 'Amazing!' : stars === 2 ? 'Great job!' : 'Good work!';
+  $('stars').innerHTML = [0, 1, 2].map(i => `<span class="${i < stars ? '' : 'off'}">⭐</span>`).join('');
+  $('end-score').textContent = `⭐ ${score} points`;
+  $('end-detail').textContent = `${firstTryCount} of ${totalTasks} right on the first try!`;
+  show('end-screen');
+  sfx.fanfare();
+  say(stars === 3 ? 'Amazing!' : 'Great job!');
+  setTimeout(() => sparkles($('stars'), 20), 700);
+}
+
+// Background paws
+(function () {
+  const p = $('paws');
+  const spots = [[5,8],[80,4],[15,40],[88,35],[3,75],[70,68],[40,90],[92,88],[50,20]];
+  p.innerHTML = spots.map(([x, y], i) => `<span style="left:${x}%;top:${y}%;transform:rotate(${i * 37}deg)">🐾</span>`).join('');
+})();
+</script>
+</body>
+</html>

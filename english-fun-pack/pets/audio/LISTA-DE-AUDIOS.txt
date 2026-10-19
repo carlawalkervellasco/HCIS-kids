@@ -1,0 +1,73 @@
+ÁUDIOS DA UNIDADE 1 – MY PETS
+================================
+
+Como funciona:
+- Grave (ou gere) cada frase e salve como .mp3 NESTA pasta (pets/audio),
+  com o nome EXATO da esquerda.
+- O jogo toca o seu arquivo automaticamente. Se o arquivo não existir,
+  ele usa a voz do navegador.
+- Não precisa gravar tudo de uma vez: cada arquivo que você colocar já
+  passa a ser usado.
+
+Regra do nome: tudo minúsculo, sem apóstrofo, espaços e pontuação viram "-".
+Ex.: "I don't have a rabbit." -> i-dont-have-a-rabbit.mp3
+
+
+JOGO: Have Fun with HAVE! (pets-grammar.html)
+---------------------------------------------
+
+Parte 1 – Explicação
+i-have-a-dog.mp3                      I have a dog.
+you-have-a-bird.mp3                   You have a bird.
+they-have-an-iguana.mp3               They have an iguana.
+we-have-a-fish.mp3                    We have a fish.
+i-dont-have-a-rabbit.mp3              I don't have a rabbit.
+you-dont-have-a-hamster.mp3           You don't have a hamster.
+they-dont-have-a-turtle.mp3           They don't have a turtle.
+we-dont-have-a-guinea-pig.mp3         We don't have a guinea pig.
+do-you-have-a-rabbit-yes-i-do.mp3     Do you have a rabbit? Yes, I do.
+do-they-have-a-fish-no-they-dont.mp3  Do they have a fish? No, they don't.
+
+Parte 2 – Put the words in order
+i-have-a-rabbit.mp3                   I have a rabbit.
+they-dont-have-a-hamster.mp3          They don't have a hamster.
+do-you-have-a-fish.mp3                Do you have a fish?
+they-have-a-grey-cat.mp3              They have a grey cat.
+we-have-two-green-parrots.mp3         We have two green parrots.
+do-they-have-an-iguana.mp3            Do they have an iguana?
+
+Parte 3 – Questions and answers
+do-you-have-a-grey-cat.mp3            Do you have a grey cat?
+no-i-dont.mp3                         No, I don't.
+do-they-have-a-blue-bird.mp3          Do they have a blue bird?
+yes-they-do.mp3                       Yes, they do.
+do-we-have-an-iguana.mp3              Do we have an iguana?
+no-we-dont.mp3                        No, we don't.
+do-i-have-a-brown-dog.mp3             Do I have a brown dog?
+yes-you-do.mp3                        Yes, you do.
+do-you-have-a-rabbit.mp3              Do you have a rabbit?
+yes-i-do.mp3                          Yes, I do.
+do-they-have-a-fish.mp3               Do they have a fish?
+no-they-dont.mp3                      No, they don't.
+
+Final
+amazing.mp3                           Amazing!
+great-job.mp3                         Great job!
+
+
+JOGO: Pet Wheels (pets-match.html)
+----------------------------------
+Este jogo monta frases aleatórias, então não dá para gravar todas.
+Vale gravar pelo menos as palavras e as instruções:
+
+dog.mp3  cat.mp3  fish.mp3  turtle.mp3  bird.mp3  parrot.mp3
+rabbit.mp3  hamster.mp3  iguana.mp3  guinea-pig.mp3
+
+name-the-pets.mp3                     Name the pets!
+choose-the-pets.mp3                   Choose the pets.
+choose-the-correct-spellings.mp3      Choose the correct spellings.
+choose-the-pets-with-four-legs.mp3    Choose the pets with four legs.
+choose-a-or-an.mp3                    Choose a or an.
+choose-the-correct-sentences.mp3      Choose the correct sentences.
+perfect.mp3                           Perfect!
+(great-job.mp3 da lista acima também serve para este jogo)
